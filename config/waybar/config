@@ -4,24 +4,15 @@
     "height": 24, // Waybar height
     // "width": 1366, // Waybar width
     // Choose the order of the modules
-    "modules-left": ["custom/archicon", "hyprland/workspaces", "hyprland/mode", "custom/spotify"],
+    "modules-left": ["custom/archicon", "niri/workspaces", "custom/spotify"],
     "modules-center": ["clock"],
     "modules-right": ["pulseaudio", "network", "cpu", "memory", "temperature", "temperature#gpu", "tray"],
-    "hyprland/workspaces": {
-        "disable-scroll": true,
+    "niri/workspaces": {
         "all-outputs": false,
-        "format": "{name}",
-        "format-icons": {
-            "1:web": "",
-            "2:code": "",
-            "3:term": "",
-            "4:work": "",
-            "5:music": "",
-            "6:docs": "",
-            "urgent": "",
-            "focused": "",
-            "default": ""
-        }
+        "format": "{value}",
+        // Always show the named workspaces from the niri config (1-10, VM),
+        // but hide niri's spare empty workspace at the bottom of each monitor
+        "display-condition": "keep-named"
     },
     "custom/separator#right_slant": {
     "format": "",
@@ -37,9 +28,6 @@
         "format": "󰣇",
         "tooltip": false,
         "on-click": "/home/tt/scripts/powermenu.sh"
-    },
-    "hyprland/mode": {
-        "format": "<span style=\"italic\">{}</span>"
     },
     "tray": {
         // "icon-size": 21,

@@ -1,0 +1,337 @@
+// niri config, ported from the Hyprland setup (config/hypr) of the vxa dots.
+// Docs: https://niri-wm.github.io/niri/Configuration:-Introduction
+// After editing, check it with: niri validate
+//
+// Hyprland things with no niri equivalent are noted next to where they would go.
+// Super+Shift+/ shows niri's list of important hotkeys.
+
+input {
+    keyboard {
+        xkb {
+            layout "gb"
+        }
+    }
+
+    // Hyprland: force_no_accel = 1
+    mouse {
+        accel-profile "flat"
+    }
+
+    // Hyprland: natural_scroll = false (niri leaves it off unless set)
+    touchpad {
+        tap
+    }
+
+    // Hyprland: follow_mouse = 1.
+    // max-scroll-amount="0%" stops it scrolling the view to half-visible windows.
+    focus-follows-mouse max-scroll-amount="0%"
+}
+
+// ---------------------------------------------------------------------------
+// Monitors (check names and modes with: niri msg outputs)
+// ---------------------------------------------------------------------------
+
+// Main monitor: 2560x1440. With no refresh rate in the mode, niri picks the
+// highest one the monitor offers for that resolution, i.e. 180 Hz.
+//
+// HDR: niri has no HDR support, so this output always runs in SDR and games
+// can't switch it to HDR either. If the picture still looks washed out,
+// HDR is turned on in the monitor's own on-screen menu.
+output "DP-2" {
+    mode "2560x1440"
+    scale 1
+    position x=0 y=0
+    focus-at-startup
+}
+
+// Vertical monitor on the right (Hyprland: transform 3, i.e. rotated 270°).
+// x=2560 puts it against the right edge of the 1440p screen. Change y to
+// line the two screens up (it was -700 when the main monitor was 1080p).
+output "HDMI-A-2" {
+    mode "1920x1080"
+    scale 1
+    transform "270"
+    position x=2560 y=-700
+}
+
+// ---------------------------------------------------------------------------
+// Workspaces
+// ---------------------------------------------------------------------------
+// niri's workspaces are dynamic, so these named ones stand in for Hyprland's
+// numbered workspaces: 1-6, 9 and 10 on the main monitor, 7, 8 and VM on the
+// vertical one. Super+1..0 and the window rules below use these names.
+workspace "1" { open-on-output "DP-2"; }
+workspace "2" { open-on-output "DP-2"; }
+workspace "3" { open-on-output "DP-2"; }
+workspace "4" { open-on-output "DP-2"; }
+workspace "5" { open-on-output "DP-2"; }
+workspace "6" { open-on-output "DP-2"; }
+workspace "9" { open-on-output "DP-2"; }
+workspace "10" { open-on-output "DP-2"; }
+workspace "7" { open-on-output "HDMI-A-2"; }
+workspace "8" { open-on-output "HDMI-A-2"; }
+workspace "VM" { open-on-output "HDMI-A-2"; }
+
+// ---------------------------------------------------------------------------
+// Look and feel (Hyprland: configs/appearance.conf)
+// ---------------------------------------------------------------------------
+layout {
+    // Hyprland: gaps_in = 5, gaps_out = 5
+    gaps 5
+
+    center-focused-column "never"
+
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+    default-column-width { proportion 0.5; }
+
+    // Hyprland drew 2px borders round every window, not a focus ring
+    focus-ring {
+        off
+    }
+    border {
+        on
+        width 2
+        active-color "#a64253ee"
+        inactive-color "#595959ee"
+    }
+
+    // Shadows were off in Hyprland too
+    shadow {
+        off
+    }
+}
+
+// Ask apps to drop their own title bars, so the border is drawn around the
+// window rather than behind it (matters for the see-through kitty)
+prefer-no-csd
+
+cursor {
+    xcursor-size 24
+}
+
+environment {
+    QT_QPA_PLATFORMTHEME "qt6ct"
+}
+
+// niri's own animations are used; Hyprland's custom bezier curves don't carry over
+animations {
+}
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+// Used by niri's built-in screenshot actions
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+// ---------------------------------------------------------------------------
+// Autostart (Hyprland: configs/startup.conf)
+// ---------------------------------------------------------------------------
+// Dark mode for GTK4/libadwaita apps and the portal
+spawn-sh-at-startup "gsettings set org.gnome.desktop.interface color-scheme prefer-dark; gsettings set org.gnome.desktop.interface gtk-theme Arc-Dark; gsettings set org.gnome.desktop.interface icon-theme Arc; gsettings set org.gnome.desktop.interface cursor-theme Adwaita"
+spawn-at-startup "clipse" "-clear"
+spawn-at-startup "/usr/lib/polkit-kde-authentication-agent-1"
+spawn-at-startup "udiskie"
+spawn-at-startup "spotify"
+spawn-at-startup "waybar"
+// Wallpaper: swaybg replaces hyprpaper (same image as hyprpaper.conf)
+spawn-sh-at-startup "swaybg -m fill -i ~/Pictures/wp5.png"
+spawn-at-startup "kitty"
+spawn-at-startup "corectrl"
+spawn-at-startup "steam" "-vgui"
+spawn-at-startup "easyeffects" "--gapplication-service"
+spawn-at-startup "clipse" "-listen"
+spawn-at-startup "chromium"
+spawn-at-startup "mako"
+spawn-sh-at-startup "openrgb -p ~/.config/OpenRGB/1.orp"
+spawn-at-startup "sunshine"
+spawn-sh-at-startup "sleep 3; discord"
+// spawn-sh-at-startup "sleep 4; /opt/Feishin/feishin"
+spawn-sh-at-startup "sleep 7; ~/scripts/move_discord.sh"
+spawn-at-startup "flatpak" "run" "com.borgbase.Vorta"
+
+// Keep the wallpaper visible behind the overview and between workspaces
+layer-rule {
+    match namespace="^wallpaper$"
+    place-within-backdrop true
+}
+
+// ---------------------------------------------------------------------------
+// Window rules (Hyprland: configs/windowrules.conf)
+// ---------------------------------------------------------------------------
+
+// Hyprland: decoration rounding = 5
+window-rule {
+    geometry-corner-radius 5
+    clip-to-geometry true
+}
+
+// Hyprland blurred the see-through kitty (background_opacity 0.9)
+window-rule {
+    match app-id="^kitty$"
+    background-effect {
+        blur true
+    }
+}
+
+window-rule {
+    match app-id="^chromium"
+    open-on-workspace "2"
+}
+
+window-rule {
+    match app-id="(?i)^spotify$"
+    match app-id="(?i)^discord$"
+    match app-id="(?i)^feishin$"
+    open-on-workspace "7"
+}
+// Hyprland's "minsize 10" for Discord has no niri equivalent: niri always
+// respects a window's own minimum size.
+
+// Hyprland: workspace 3 silent
+window-rule {
+    match app-id="(?i)^steam$"
+    open-on-workspace "3"
+    open-focused false
+}
+
+window-rule {
+    match app-id="^gamescope$"
+    match title="^Steam Big Picture Mode$"
+    open-on-workspace "5"
+}
+
+// Games launched through Steam/Proton
+window-rule {
+    match app-id="^steam_app_"
+    open-on-workspace "5"
+    open-fullscreen true
+    border {
+        off
+    }
+}
+
+window-rule {
+    match app-id=r#"^org\.pulseaudio\.pavucontrol$"#
+    open-floating true
+    default-column-width { fixed 800; }
+    default-window-height { fixed 700; }
+}
+
+// Clipboard picker (Super+V opens kitty with --class clipse)
+window-rule {
+    match app-id="^clipse$"
+    open-floating true
+    default-column-width { fixed 622; }
+    default-window-height { fixed 652; }
+}
+
+// Hyprland also set no_blur/no_focus/no_anim here; niri can only stop it
+// taking focus when it opens
+window-rule {
+    match app-id="^exiled-exchange-2$"
+    open-floating true
+    open-focused false
+}
+
+window-rule {
+    match title="^Project Diablo 2 Launcher$"
+    open-floating true
+    open-on-workspace "4"
+}
+
+// Not needed on niri: Hyprland's suppress-maximize rule and its XWayland drag fix.
+// The VM workspace's "boot the VM when opened empty" rule is now
+// ~/scripts/vm_workspace.sh on Super+Shift+W.
+
+// ---------------------------------------------------------------------------
+// Key bindings (Hyprland: configs/binds.conf). Mod = Super.
+// Mod+left-drag moves windows and Mod+right-drag resizes them, built in.
+// ---------------------------------------------------------------------------
+binds {
+    Mod+Return { spawn "kitty"; }
+    Mod+Q repeat=false { close-window; }
+    // niri asks before quitting; use { quit skip-confirmation=true; } to exit straight away
+    Mod+M { quit; }
+    Mod+F { spawn "thunar"; }
+    Mod+Space { spawn "wofi" "-i" "--show" "drun"; }
+    Mod+Shift+Space { toggle-window-floating; }
+    // Hyprland's togglesplit: the closest niri move is putting the window
+    // into the column next to it (stacked) or back out (side by side)
+    Mod+J { consume-or-expel-window-left; }
+    Mod+E { spawn "chromium"; }
+    Mod+Shift+S { spawn-sh r#"grim -g "$(slurp)" - | wl-copy"#; }
+    Mod+Ctrl+Shift+S { spawn-sh r#"grim -g "$(slurp)" - | satty --filename - --fullscreen --copy-command wl-copy --early-exit --action-on-enter save-to-clipboard --output-filename ~/Pictures/Screenshots/satty-$(date '+%Y%m%d-%H:%M:%S').png"#; }
+    Mod+Shift+L { spawn-sh "shutdown now -f"; }
+    Mod+L { spawn "hyprlock"; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+V { spawn "kitty" "--class" "clipse" "-e" "clipse"; }
+    Mod+Shift+V { spawn "pavucontrol"; }
+    Mod+N { spawn-sh "kitty ~/scripts/daily.sh"; }
+    Mod+Shift+O { spawn-sh "~/scripts/input_attach.sh"; }
+    Mod+Shift+D { spawn-sh "~/scripts/move_discord.sh"; }
+    Mod+Shift+W { spawn-sh "~/scripts/vm_workspace.sh"; }
+
+    // Move focus / windows (Hyprland: movefocus / movewindow)
+    Mod+Left  { focus-column-or-monitor-left; }
+    Mod+Right { focus-column-or-monitor-right; }
+    Mod+Up    { focus-window-up; }
+    Mod+Down  { focus-window-down; }
+    Mod+Shift+Left  { move-column-left-or-to-monitor-left; }
+    Mod+Shift+Right { move-column-right-or-to-monitor-right; }
+    Mod+Shift+Up    { move-window-up; }
+    Mod+Shift+Down  { move-window-down; }
+
+    // Workspaces
+    Mod+1 { focus-workspace "1"; }
+    Mod+2 { focus-workspace "2"; }
+    Mod+3 { focus-workspace "3"; }
+    Mod+4 { focus-workspace "4"; }
+    Mod+5 { focus-workspace "5"; }
+    Mod+6 { focus-workspace "6"; }
+    Mod+7 { focus-workspace "7"; }
+    Mod+8 { focus-workspace "8"; }
+    Mod+9 { focus-workspace "9"; }
+    Mod+0 { focus-workspace "10"; }
+    Mod+Shift+1 { move-window-to-workspace "1"; }
+    Mod+Shift+2 { move-window-to-workspace "2"; }
+    Mod+Shift+3 { move-window-to-workspace "3"; }
+    Mod+Shift+4 { move-window-to-workspace "4"; }
+    Mod+Shift+5 { move-window-to-workspace "5"; }
+    Mod+Shift+6 { move-window-to-workspace "6"; }
+    Mod+Shift+7 { move-window-to-workspace "7"; }
+    Mod+Shift+8 { move-window-to-workspace "8"; }
+    Mod+Shift+9 { move-window-to-workspace "9"; }
+    Mod+Shift+0 { move-window-to-workspace "10"; }
+    Mod+Tab { focus-workspace-down; }
+    Mod+Ctrl+Tab { focus-workspace-up; }
+
+    // Media keys (work on the lock screen too)
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioMute        allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "s" "10%+"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "s" "10%-"; }
+    XF86AudioNext  allow-when-locked=true { spawn "playerctl" "next"; }
+    XF86AudioPause allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioPlay  allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioPrev  allow-when-locked=true { spawn "playerctl" "previous"; }
+
+    // niri extras that Hyprland didn't need
+    Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+O repeat=false { toggle-overview; }
+    Mod+R { switch-preset-column-width; }
+    Mod+C { center-column; }
+    Mod+Ctrl+F { maximize-column; }
+    Mod+BracketLeft  { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+Minus { set-column-width "-10%"; }
+    Mod+Equal { set-column-width "+10%"; }
+    // Escape hatch if an app (e.g. the VM viewer) grabs the keyboard shortcuts
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+}
